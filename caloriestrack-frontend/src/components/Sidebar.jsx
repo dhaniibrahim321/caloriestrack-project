@@ -1,4 +1,4 @@
-import { Activity, Calculator, ClipboardList, Flame, LayoutDashboard, Settings2, Sparkles } from 'lucide-react'
+import { Activity, Calculator, ClipboardList, Flame, LayoutDashboard, LogOut, Settings2, Sparkles } from 'lucide-react'
 import { formatAngka } from './tema.js'
 
 const MENU = [
@@ -9,7 +9,7 @@ const MENU = [
   { id: 'kalkulator', label: 'Kalkulator & Target', ikon: Calculator },
 ]
 
-export default function Sidebar({ activePage, onNavigate, targetKalori, onBukaTarget }) {
+export default function Sidebar({ activePage, onNavigate, targetKalori, onBukaTarget, onLogout }) {
   return (
     <aside className="relative flex w-20 shrink-0 flex-col overflow-hidden border-r border-emerald-500/20 bg-linear-to-b from-emerald-950/35 to-amber-950/25 backdrop-blur-2xl in-[.light]:border-emerald-700/15 in-[.light]:from-emerald-100/95 in-[.light]:to-amber-100/90 lg:w-64">
       {/* Pendar Ambient Hijau dan Kuning/Oranye */}
@@ -72,8 +72,8 @@ export default function Sidebar({ activePage, onNavigate, targetKalori, onBukaTa
         })}
       </nav>
 
-      {/* Bagian Bawah: Target & Settings - Tanpa Gradasi */}
-      <div className="relative z-10 border-t border-emerald-500/15 p-3 in-[.light]:border-emerald-800/12 lg:p-4">
+      {/* Bagian Bawah: Target & Keluar - Tanpa Gradasi */}
+      <div className="relative z-10 space-y-2 border-t border-emerald-500/15 p-3 in-[.light]:border-emerald-800/12 lg:p-4">
         <button
           type="button"
           onClick={onBukaTarget}
@@ -93,6 +93,18 @@ export default function Sidebar({ activePage, onNavigate, targetKalori, onBukaTa
             </span>
           </span>
         </button>
+
+        {onLogout && (
+          <button
+            type="button"
+            onClick={onLogout}
+            title="Keluar ke halaman Login"
+            className="flex w-full items-center justify-center gap-2.5 rounded-xl px-3.5 py-2.5 text-xs font-medium text-fg-soft/80 transition-colors hover:bg-bahaya/15 hover:text-bahaya in-[.light]:text-slate-700 in-[.light]:hover:bg-rose-600/12 in-[.light]:hover:text-rose-700 lg:justify-start lg:px-4"
+          >
+            <LogOut size={16} aria-hidden="true" />
+            <span className="hidden lg:inline">Keluar</span>
+          </button>
+        )}
       </div>
     </aside>
   )
