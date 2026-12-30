@@ -1,0 +1,79 @@
+@baseUrl = http://localhost:3000
+
+### 1. GET semua data makanan (200 OK)
+GET {{baseUrl}}/makanan
+
+### 2. GET detail makanan berdasarkan ID (200 OK)
+GET {{baseUrl}}/makanan/1
+
+### 3. POST tambah makanan baru (201 Created)
+POST {{baseUrl}}/makanan
+Content-Type: application/json
+
+{
+  "nama": "Telur Rebus 2 Butir",
+  "kalori": 155,
+  "protein": 13,
+  "karbo": 1,
+  "lemak": 11,
+  "waktuMakan": "Sarapan",
+  "tanggal": "2026-12-30",
+  "sehat": true
+}
+
+### 4. PATCH ubah sebagian data makanan ID 1 (200 OK)
+PATCH {{baseUrl}}/makanan/1
+Content-Type: application/json
+
+{
+  "nama": "Oatmeal Pisang + Chia Seed",
+  "kalori": 360,
+  "protein": 14
+}
+
+### 5. DELETE hapus data makanan ID 4 (200 OK)
+DELETE {{baseUrl}}/makanan/4
+
+### 6. ERROR VALIDASI DTO — ValidationPipe Global (400 Bad Request)
+POST {{baseUrl}}/makanan
+Content-Type: application/json
+
+{
+  "nama": "A",
+  "kalori": -50,
+  "protein": 10,
+  "karbo": 10,
+  "lemak": 5,
+  "waktuMakan": "Tengah Malam"
+}
+
+### 7. ERROR LOGIKA GIZI — BadRequestException (400 Bad Request)
+POST {{baseUrl}}/makanan
+Content-Type: application/json
+
+{
+  "nama": "Roti Gandum",
+  "kalori": 0,
+  "protein": 8,
+  "karbo": 30,
+  "lemak": 2,
+  "waktuMakan": "Sarapan",
+  "tanggal": "2026-12-30"
+}
+
+### 8. ERROR DUPLIKAT — ConflictException (409 Conflict)
+POST {{baseUrl}}/makanan
+Content-Type: application/json
+
+{
+  "nama": "Dada Ayam Bakar",
+  "kalori": 285,
+  "protein": 42,
+  "karbo": 2,
+  "lemak": 11,
+  "waktuMakan": "Makan Siang",
+  "tanggal": "2026-12-30"
+}
+
+### 9. ERROR DATA TIDAK DITEMUKAN — NotFoundException (404 Not Found)
+GET {{baseUrl}}/makanan/999
