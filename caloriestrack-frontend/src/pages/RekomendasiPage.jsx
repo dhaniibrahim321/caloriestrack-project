@@ -86,11 +86,20 @@ function GambarMenu({ menu }) {
   )
 }
 
+function normalisasiWaktuMakan(teks = '') {
+  const rendah = teks.toLowerCase()
+  if (rendah.includes('sarapan')) return 'Sarapan'
+  if (rendah.includes('malam')) return 'Makan Malam'
+  if (rendah.includes('camilan')) return 'Camilan'
+  return 'Makan Siang'
+}
+
 export default function RekomendasiPage({ daftarMakanan, target, onAddFood }) {
   const [kategoriAktif, setKategoriAktif] = useState('semua')
   const [kataKunci, setKataKunci] = useState('')
   const [urutkan, setUrutkan] = useState('rekomendasi')
   const [dicatat, setDicatat] = useState([])
+  const [pesanError, setPesanError] = useState('')
 
   const totalKalori = hitungTotalKalori(daftarMakanan)
   const totalMakro = hitungTotalMakro(daftarMakanan)
@@ -117,19 +126,34 @@ export default function RekomendasiPage({ daftarMakanan, target, onAddFood }) {
     return DAFTAR_MENU_REKOMENDASI.filter((m) => m.kategori.includes(idKategori)).length
   }
 
-  const catat = (menu) => {
-    onAddFood({
+  const catat = async (menu) => {
+    setPesanError('')
+    const hasil = await onAddFood({
       namaMakanan: menu.nama,
       kalori: menu.kalori,
       protein: menu.protein,
       karbo: menu.karbo,
       lemak: menu.lemak,
+      waktuMakan: normalisasiWaktuMakan(menu.waktuMakan),
+      sehat: true,
     })
+    if (hasil && hasil.ok === false) {
+      setPesanError(hasil.error)
+      return
+    }
     setDicatat((d) => [...d, menu.id])
   }
 
   return (
     <div className="flex min-h-full flex-col gap-6">
+      {pesanError && (
+        <div
+          role="alert"
+          className="rounded-2xl border border-bahaya/30 bg-bahaya/10 px-4 py-3 text-xs font-medium text-bahaya"
+        >
+          {pesanError}
+        </div>
+      )}
       {/* Banner Ringkasan Sisa Kuota & Makro */}
       <section
         className={`${KARTU} p-6 hover:shadow-[0_0_30px_rgba(16,185,129,0.12)]`}
