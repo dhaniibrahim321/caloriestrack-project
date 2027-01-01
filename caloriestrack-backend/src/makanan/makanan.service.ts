@@ -4,67 +4,27 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
+import { PrismaService } from '../prisma/prisma.service';
 import { CreateMakananDto } from './dto/create-makanan.dto';
 import { UpdateMakananDto } from './dto/update-makanan.dto';
-import { Makanan } from './entities/makanan.entity';
+import { Makanan, WaktuMakan } from './entities/makanan.entity';
+
+export interface FilterMakananQuery {
+  waktuMakan?: string;
+  sehat?: boolean;
+  cari?: string;
+}
 
 @Injectable()
 export class MakananService {
-  private nextId = 5;
+  constructor(private readonly prisma: PrismaService) {}
 
-  private daftarMakanan: Makanan[] = [
-    {
-      id: 1,
-      nama: 'Oatmeal dengan Pisang',
-      kalori: 320,
-      protein: 11,
-      karbo: 58,
-      lemak: 6,
-      waktuMakan: 'Sarapan',
-      tanggal: '2026-12-30',
-      sehat: true,
-    },
-    {
-      id: 2,
-      nama: 'Dada Ayam Bakar',
-      kalori: 285,
-      protein: 42,
-      karbo: 2,
-      lemak: 11,
-      waktuMakan: 'Makan Siang',
-      tanggal: '2026-12-30',
-      sehat: true,
-    },
-    {
-      id: 3,
-      nama: 'Nasi Merah',
-      kalori: 218,
-      protein: 5,
-      karbo: 46,
-      lemak: 2,
-      waktuMakan: 'Makan Siang',
-      tanggal: '2026-12-30',
-      sehat: true,
-    },
-    {
-      id: 4,
-      nama: 'Tempe Goreng',
-      kalori: 190,
-      protein: 12,
-      karbo: 9,
-      lemak: 12,
-      waktuMakan: 'Makan Malam',
-      tanggal: '2026-12-30',
-      sehat: false,
-    },
-  ];
-
-  create(createMakananDto: CreateMakananDto): Makanan {
+  async create(createMakananDto: CreateMakananDto): Promise<Makanan> {
     const tanggal =
       createMakananDto.tanggal ?? new Date().toISOString().slice(0, 10);
     const namaBersih = createMakananDto.nama.trim();
 
-    // Skenario Error 1: BadRequestException saat logika kalori & makronutrisi tidak masuk akal
     const totalMakro =
       createMakananDto.protein + createMakananDto.karbo + createMakananDto.lemak;
     if (createMakananDto.kalori === 0 && totalMakro > 0) {
@@ -73,104 +33,196 @@ export class MakananService {
       );
     }
 
-    // Skenario Error 2: ConflictException saat makanan duplikat pada waktu makan & tanggal yang sama
-    const sudahAda = this.daftarMakanan.some(
-      (item) =>
-        item.nama.toLowerCase() === namaBersih.toLowerCase() &&
-        item.waktuMakan === createMakananDto.waktuMakan &&
-        item.tanggal === tanggal,
-    );
+    const sudahAda = await this.prisma.makanan.findFirst({
+      where: {
+        nama: { equals: namaBersih, mode: 'insensitive' },
+        waktuMakan: createMakananDto.waktuMakan,
+        tanggal,
+      },
+    });
     if (sudahAda) {
       throw new ConflictException(
         `Makanan "${namaBersih}" untuk ${createMakananDto.waktuMakan} pada ${tanggal} sudah tercatat.`,
       );
     }
 
-    const makananBaru: Makanan = {
-      id: this.nextId++,
-      nama: namaBersih,
-      kalori: createMakananDto.kalori,
-      protein: createMakananDto.protein,
-      karbo: createMakananDto.karbo,
-      lemak: createMakananDto.lemak,
-      waktuMakan: createMakananDto.waktuMakan,
-      tanggal,
-      sehat: createMakananDto.sehat ?? true,
-    };
+    const hasil = await this.prisma.makanan.create({
+      data: {
+        nama: namaBersih,
+        kalori: createMakananDto.kalori,
+        protein: createMakananDto.protein,
+        karbo: createMakananDto.karbo,
+        lemak: createMakananDto.lemak,
+        waktuMakan: createMakananDto.waktuMakan,
+        tanggal,
+        sehat: createMakananDto.sehat ?? true,
+      },
+    });
 
-    this.daftarMakanan.unshift(makananBaru);
-    return makananBaru;
+    return this.keEntity(hasil);
   }
 
-  findAll(): Makanan[] {
-    return this.daftarMakanan;
+  async findAll(): Promise<Makanan[]> {
+    const daftar = await this.prisma.makanan.findMany({
+      orderBy: { id: 'desc' },
+    });
+    return daftar.map((item) => this.keEntity(item));
   }
 
-  findOne(id: number): Makanan {
-    const makanan = this.daftarMakanan.find((item) => item.id === id);
-    // Skenario Error 3: NotFoundException saat ID tidak ditemukan
+  async findOne(id: number): Promise<Makanan> {
+    const makanan = await this.prisma.makanan.findUnique({
+      where: { id },
+    });
     if (!makanan) {
       throw new NotFoundException(`Makanan dengan ID ${id} tidak ditemukan.`);
     }
-    return makanan;
+    return this.keEntity(makanan);
   }
 
-  update(id: number, updateMakananDto: UpdateMakananDto): Makanan {
-    const index = this.daftarMakanan.findIndex((item) => item.id === id);
-    if (index === -1) {
-      throw new NotFoundException(`Makanan dengan ID ${id} tidak ditemukan.`);
-    }
+  async update(
+    id: number,
+    updateMakananDto: UpdateMakananDto,
+  ): Promise<Makanan> {
+    const dataLama = await this.findOne(id);
 
-    const dataLama = this.daftarMakanan[index];
-    const dataBaru: Makanan = {
-      id: dataLama.id,
-      nama:
-        updateMakananDto.nama !== undefined
-          ? updateMakananDto.nama.trim()
-          : dataLama.nama,
-      kalori: updateMakananDto.kalori ?? dataLama.kalori,
-      protein: updateMakananDto.protein ?? dataLama.protein,
-      karbo: updateMakananDto.karbo ?? dataLama.karbo,
-      lemak: updateMakananDto.lemak ?? dataLama.lemak,
-      waktuMakan: updateMakananDto.waktuMakan ?? dataLama.waktuMakan,
-      tanggal: updateMakananDto.tanggal ?? dataLama.tanggal,
-      sehat: updateMakananDto.sehat ?? dataLama.sehat,
-    };
+    const namaBaru =
+      updateMakananDto.nama !== undefined
+        ? updateMakananDto.nama.trim()
+        : dataLama.nama;
+    const kaloriBaru = updateMakananDto.kalori ?? dataLama.kalori;
+    const proteinBaru = updateMakananDto.protein ?? dataLama.protein;
+    const karboBaru = updateMakananDto.karbo ?? dataLama.karbo;
+    const lemakBaru = updateMakananDto.lemak ?? dataLama.lemak;
+    const waktuMakanBaru = updateMakananDto.waktuMakan ?? dataLama.waktuMakan;
+    const tanggalBaru = updateMakananDto.tanggal ?? dataLama.tanggal;
+    const sehatBaru = updateMakananDto.sehat ?? dataLama.sehat;
 
-    const totalMakro = dataBaru.protein + dataBaru.karbo + dataBaru.lemak;
-    if (dataBaru.kalori === 0 && totalMakro > 0) {
+    const totalMakro = proteinBaru + karboBaru + lemakBaru;
+    if (kaloriBaru === 0 && totalMakro > 0) {
       throw new BadRequestException(
         'Kalori tidak boleh 0 jika protein, karbohidrat, atau lemak lebih dari 0 gram.',
       );
     }
 
-    const duplikat = this.daftarMakanan.some(
-      (item) =>
-        item.id !== id &&
-        item.nama.toLowerCase() === dataBaru.nama.toLowerCase() &&
-        item.waktuMakan === dataBaru.waktuMakan &&
-        item.tanggal === dataBaru.tanggal,
-    );
+    const duplikat = await this.prisma.makanan.findFirst({
+      where: {
+        id: { not: id },
+        nama: { equals: namaBaru, mode: 'insensitive' },
+        waktuMakan: waktuMakanBaru,
+        tanggal: tanggalBaru,
+      },
+    });
     if (duplikat) {
       throw new ConflictException(
-        `Makanan "${dataBaru.nama}" untuk ${dataBaru.waktuMakan} pada ${dataBaru.tanggal} sudah ada.`,
+        `Makanan "${namaBaru}" untuk ${waktuMakanBaru} pada ${tanggalBaru} sudah ada.`,
       );
     }
 
-    this.daftarMakanan[index] = dataBaru;
-    return dataBaru;
+    const diperbarui = await this.prisma.makanan.update({
+      where: { id },
+      data: {
+        nama: namaBaru,
+        kalori: kaloriBaru,
+        protein: proteinBaru,
+        karbo: karboBaru,
+        lemak: lemakBaru,
+        waktuMakan: waktuMakanBaru,
+        tanggal: tanggalBaru,
+        sehat: sehatBaru,
+      },
+    });
+
+    return this.keEntity(diperbarui);
   }
 
-  remove(id: number): { message: string; deleted: Makanan } {
-    const index = this.daftarMakanan.findIndex((item) => item.id === id);
-    if (index === -1) {
-      throw new NotFoundException(`Makanan dengan ID ${id} tidak ditemukan.`);
+  async remove(id: number): Promise<{ message: string; deleted: Makanan }> {
+    await this.findOne(id);
+    const deleted = await this.prisma.makanan.delete({
+      where: { id },
+    });
+    const entity = this.keEntity(deleted);
+    return {
+      message: `Makanan "${entity.nama}" berhasil dihapus.`,
+      deleted: entity,
+    };
+  }
+
+  async getStatistik() {
+    const [totalCatatan, totalMenuSehat, agregasi, perWaktuMakan] =
+      await Promise.all([
+        this.prisma.makanan.count(),
+        this.prisma.makanan.count({ where: { sehat: true } }),
+        this.prisma.makanan.aggregate({
+          _sum: { kalori: true, protein: true, karbo: true, lemak: true },
+          _avg: { kalori: true },
+        }),
+        this.prisma.makanan.groupBy({
+          by: ['waktuMakan'],
+          _count: { id: true },
+          _sum: { kalori: true },
+        }),
+      ]);
+
+    return {
+      totalCatatan,
+      totalMenuSehat,
+      totalKalori: agregasi._sum.kalori ?? 0,
+      rataRataKalori: Math.round(agregasi._avg.kalori ?? 0),
+      totalMakro: {
+        protein: Number((agregasi._sum.protein ?? 0).toFixed(1)),
+        karbo: Number((agregasi._sum.karbo ?? 0).toFixed(1)),
+        lemak: Number((agregasi._sum.lemak ?? 0).toFixed(1)),
+      },
+      perWaktuMakan: perWaktuMakan.map((grup) => ({
+        waktuMakan: grup.waktuMakan,
+        jumlah: grup._count.id,
+        totalKalori: grup._sum.kalori ?? 0,
+      })),
+    };
+  }
+
+  /** Query lanjutan Prisma (Poin 6): filter dinamis menggunakan klausul `where`. */
+  async filter(query: FilterMakananQuery): Promise<Makanan[]> {
+    const where: Prisma.MakananWhereInput = {};
+
+    if (query.waktuMakan) {
+      where.waktuMakan = query.waktuMakan;
+    }
+    if (query.sehat !== undefined) {
+      where.sehat = query.sehat;
+    }
+    if (query.cari && query.cari.trim().length > 0) {
+      where.nama = { contains: query.cari.trim(), mode: 'insensitive' };
     }
 
-    const [deleted] = this.daftarMakanan.splice(index, 1);
+    const hasil = await this.prisma.makanan.findMany({
+      where,
+      orderBy: { id: 'desc' },
+    });
+    return hasil.map((item) => this.keEntity(item));
+  }
+
+  private keEntity(record: {
+    id: number;
+    nama: string;
+    kalori: number;
+    protein: number;
+    karbo: number;
+    lemak: number;
+    waktuMakan: string;
+    tanggal: string;
+    sehat: boolean;
+  }): Makanan {
     return {
-      message: `Makanan "${deleted.nama}" berhasil dihapus.`,
-      deleted,
+      id: record.id,
+      nama: record.nama,
+      kalori: record.kalori,
+      protein: record.protein,
+      karbo: record.karbo,
+      lemak: record.lemak,
+      waktuMakan: record.waktuMakan as WaktuMakan,
+      tanggal: record.tanggal,
+      sehat: record.sehat,
     };
   }
 }

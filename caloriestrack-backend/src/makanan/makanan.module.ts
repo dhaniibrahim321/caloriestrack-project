@@ -1,9 +1,12 @@
 import { Module } from '@nestjs/common';
-import { MakananService } from './makanan.service';
+import { MakananStatistikController } from './makanan-statistik.controller';
 import { MakananController } from './makanan.controller';
+import { MakananService } from './makanan.service';
 
 @Module({
-  controllers: [MakananController],
+  // MakananStatistikController didaftarkan lebih dulu agar route /makanan/statistik
+  // tidak tertangkap oleh parameter :id milik MakananController
+  controllers: [MakananStatistikController, MakananController],
   providers: [MakananService],
 })
 export class MakananModule {}

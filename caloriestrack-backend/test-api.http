@@ -32,7 +32,7 @@ Content-Type: application/json
 }
 
 ### 5. DELETE hapus data makanan ID 4 (200 OK)
-DELETE {{baseUrl}}/makanan/4
+DELETE {{baseUrl}}/makanan/2
 
 ### 6. ERROR VALIDASI DTO — ValidationPipe Global (400 Bad Request)
 POST {{baseUrl}}/makanan
@@ -77,3 +77,9 @@ Content-Type: application/json
 
 ### 9. ERROR DATA TIDAK DITEMUKAN — NotFoundException (404 Not Found)
 GET {{baseUrl}}/makanan/999
+
+### 10. QUERY LANJUTAN PRISMA (Bab 10 Poin 6) — Statistik count, aggregate, & groupBy (200 OK)
+GET {{baseUrl}}/makanan/statistik
+
+### 11. QUERY LANJUTAN PRISMA (Bab 10 Poin 6) — Filter dinamis dengan where (200 OK)
+GET {{baseUrl}}/makanan/statistik/filter?waktuMakan=Sarapan&sehat=true
