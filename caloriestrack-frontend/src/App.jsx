@@ -33,6 +33,7 @@ export default function App() {
   const [target, setTarget] = useState(() => hitungTargetNutrisiLengkap(profil))
   const [gelasAir, setGelasAir] = useState(4)
   const [panelTargetTerbuka, setPanelTargetTerbuka] = useState(false)
+  const [menuMobileTerbuka, setMenuMobileTerbuka] = useState(false)
   const [hariIni] = useState(() => new Date())
   const [isLight, setIsLight] = useState(() => muatTemaTersimpan())
 
@@ -250,7 +251,7 @@ export default function App() {
   }
 
   return (
-    <div className="relative flex h-screen overflow-hidden bg-canvas font-sans text-fg transition-colors duration-300">
+    <div className="relative flex h-dvh overflow-hidden bg-canvas font-sans text-fg transition-colors duration-300">
       {/* Cahaya ambient tipis agar kaca (backdrop-blur) punya sesuatu untuk dibiaskan */}
       <div className="pointer-events-none fixed inset-0" aria-hidden="true">
         <div className="absolute -left-40 -top-40 h-[32rem] w-[32rem] rounded-full bg-emerald-500/[0.08] blur-3xl" />
@@ -263,6 +264,8 @@ export default function App() {
         targetKalori={target.kalori}
         onBukaTarget={() => setPanelTargetTerbuka(true)}
         onLogout={() => setLayarAktif('login')}
+        mobileTerbuka={menuMobileTerbuka}
+        onTutupMobile={() => setMenuMobileTerbuka(false)}
       />
 
       <div className="relative flex min-w-0 flex-1 flex-col overflow-y-auto">
@@ -274,9 +277,10 @@ export default function App() {
           targetKalori={target.kalori}
           onBukaTarget={() => setPanelTargetTerbuka(true)}
           profil={profil}
+          onBukaMenuMobile={() => setMenuMobileTerbuka(true)}
         />
 
-        <main className="min-h-[calc(100vh-4.5rem)] w-full flex-1 p-6 lg:p-8">{renderHalaman()}</main>
+        <main className="min-h-[calc(100dvh-4rem)] w-full flex-1 p-4 sm:p-6 lg:p-8">{renderHalaman()}</main>
       </div>
 
       <TargetPanel

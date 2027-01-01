@@ -138,38 +138,38 @@ export default function DashboardPage({
   ]
 
   return (
-    <div className="flex min-h-full flex-col gap-6">
-      <div className="grid flex-1 grid-cols-1 gap-6 md:grid-cols-4 lg:grid-cols-12">
+    <div className="flex min-h-full flex-col gap-4 sm:gap-6">
+      <div className="grid flex-1 grid-cols-1 gap-4 sm:gap-6 md:grid-cols-4 lg:grid-cols-12">
         {/* Progres kalori + tren 7 hari */}
         <section
-          className={`${KARTU} p-6 hover:shadow-[0_0_30px_rgba(16,185,129,0.15)] md:col-span-4 lg:col-span-8`}
+          className={`${KARTU} p-4 hover:shadow-[0_0_30px_rgba(16,185,129,0.15)] sm:p-6 md:col-span-4 lg:col-span-8`}
           aria-labelledby="judul-kalori"
         >
-          <div className="flex flex-col gap-8 xl:flex-row xl:items-center">
-            <div className="flex items-center gap-6">
+          <div className="flex flex-col gap-6 sm:gap-8 xl:flex-row xl:items-center">
+            <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:items-center sm:gap-6 sm:text-left">
               <Cincin
                 persen={persenKalori}
                 warna="var(--brand)"
-                ukuran={132}
-                tebal={10}
+                ukuran={116}
+                tebal={9}
                 label={`${Math.round(persenKalori)} persen dari target kalori`}
               >
                 <div className="text-center">
-                  <p className="text-2xl font-bold tabular-nums text-fg">{Math.round(persenKalori)}%</p>
+                  <p className="text-xl font-bold tabular-nums text-fg sm:text-2xl">{Math.round(persenKalori)}%</p>
                   <p className="text-[10px] uppercase tracking-wider text-muted">target</p>
                 </div>
               </Cincin>
-              <div>
+              <div className="min-w-0">
                 <h2 id="judul-kalori" className={LABEL}>
                   Kalori hari ini
                 </h2>
-                <p className="mt-2 flex flex-wrap items-baseline gap-x-2">
-                  <span className="text-6xl font-bold tracking-tight tabular-nums text-fg">
+                <p className="mt-2 flex flex-wrap items-baseline justify-center gap-x-2 sm:justify-start">
+                  <span className="text-4xl font-bold tracking-tight tabular-nums text-fg sm:text-5xl lg:text-6xl">
                     {formatAngka(totalKalori)}
                   </span>
-                  <span className="text-sm tabular-nums text-muted">/ {formatAngka(target.kalori)} kcal</span>
+                  <span className="text-xs tabular-nums text-muted sm:text-sm">/ {formatAngka(target.kalori)} kcal</span>
                 </p>
-                <div className="mt-3 flex flex-wrap items-center gap-2">
+                <div className="mt-3 flex flex-wrap items-center justify-center gap-2 sm:justify-start">
                   <span
                     className={`inline-flex rounded-full px-3 py-1 text-xs font-medium tabular-nums ${
                       sisaKalori >= 0 ? 'bg-brand/15 text-brand' : 'bg-bahaya/15 text-bahaya'
@@ -282,11 +282,11 @@ export default function DashboardPage({
         </div>
 
         {/* Rasio energi makro */}
-        <section className={`${KARTU} flex flex-col p-6 md:col-span-2 lg:col-span-4`} aria-labelledby="judul-rasio">
+        <section className={`${KARTU} flex flex-col p-5 sm:p-6 md:col-span-2 lg:col-span-4`} aria-labelledby="judul-rasio">
           <h2 id="judul-rasio" className={LABEL}>
             Rasio energi makro
           </h2>
-          <div className="mt-5 flex flex-1 items-center gap-6">
+          <div className="mt-5 flex flex-1 flex-col items-center gap-5 sm:flex-row sm:gap-6">
             <CincinSegmen
               segmen={MAKRO.map((m) => ({ nilai: rasio[m.kunci], warna: m.warna }))}
               label={MAKRO.map((m) => `${m.label} ${Math.round(rasio[m.kunci])} persen`).join(', ')}

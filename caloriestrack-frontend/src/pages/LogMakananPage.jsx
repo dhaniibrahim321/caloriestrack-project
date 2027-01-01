@@ -131,7 +131,7 @@ export default function LogMakananPage({
   }
 
   return (
-    <div className="flex min-h-full flex-col gap-6">
+    <div className="flex min-h-full flex-col gap-4 sm:gap-6">
       {/* Banner peringatan jika server backend NestJS belum aktif */}
       {errorBackend && (
         <div
@@ -155,10 +155,10 @@ export default function LogMakananPage({
         </div>
       )}
 
-      <div className="grid flex-1 grid-cols-1 gap-6 lg:grid-cols-12">
+      <div className="grid flex-1 grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-12">
         {/* Form Tambah / Edit Makanan */}
         <section
-          className={`${KARTU} p-6 hover:shadow-[0_0_30px_rgba(16,185,129,0.15)] lg:col-span-4`}
+          className={`${KARTU} p-4 hover:shadow-[0_0_30px_rgba(16,185,129,0.15)] sm:p-6 lg:col-span-4`}
           aria-labelledby="judul-form"
         >
           <div className="flex items-center justify-between gap-2">
@@ -252,12 +252,12 @@ export default function LogMakananPage({
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-3 gap-2 sm:gap-3">
               {MAKRO.map(({ kunci, label, titik }) => (
                 <div key={kunci}>
-                  <label htmlFor={kunci} className={`${LABEL} mb-1.5 flex items-center gap-1.5`}>
-                    <span className={`h-1.5 w-1.5 rounded-full ${titik}`} aria-hidden="true" />
-                    {label === 'Karbohidrat' ? 'Karbo' : label} (g)
+                  <label htmlFor={kunci} className={`${LABEL} mb-1.5 flex items-center gap-1 text-[10px] sm:gap-1.5 sm:text-xs`}>
+                    <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${titik}`} aria-hidden="true" />
+                    <span className="truncate">{label === 'Karbohidrat' ? 'Karbo' : label} (g)</span>
                   </label>
                   <input
                     id={kunci}
@@ -269,7 +269,7 @@ export default function LogMakananPage({
                     value={form[kunci]}
                     onChange={handleChange}
                     placeholder="0"
-                    className={INPUT}
+                    className={`${INPUT} px-3 sm:px-4`}
                   />
                 </div>
               ))}
@@ -315,7 +315,7 @@ export default function LogMakananPage({
 
         {/* Daftar Riwayat Makanan */}
         <section
-          className={`${KARTU} flex flex-col p-6 lg:col-span-8 lg:row-span-2`}
+          className={`${KARTU} flex flex-col p-4 sm:p-6 lg:col-span-8 lg:row-span-2`}
           aria-labelledby="judul-riwayat"
         >
           <div className="flex items-baseline justify-between gap-4">
@@ -359,7 +359,7 @@ export default function LogMakananPage({
         </section>
 
         {/* Ringkasan Total Hari Ini */}
-        <section className={`${KARTU} p-6 lg:col-span-4`} aria-labelledby="judul-total">
+        <section className={`${KARTU} p-4 sm:p-6 lg:col-span-4`} aria-labelledby="judul-total">
           <h2 id="judul-total" className={LABEL}>
             Total hari ini
           </h2>
