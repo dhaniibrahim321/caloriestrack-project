@@ -1,0 +1,22 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Makanan {
+  id         Int      @id @default(autoincrement())
+  nama       String
+  kalori     Int
+  protein    Float
+  karbo      Float
+  lemak      Float
+  waktuMakan String
+  tanggal    String
+  sehat      Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
